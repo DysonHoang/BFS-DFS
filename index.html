@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DFS / BFS — Giáo Trình C++</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800;900&family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #07090f;
+  --surf:     #0d1117;
+  --surf2:    #161b27;
+  --surf3:    #1c2333;
+  --border:   #21293d;
+  --text:     #cdd9f5;
+  --muted:    #556080;
+  --dfs:      #ff6b35;
+  --dfs2:     #ff9a6c;
+  --bfs:      #00d4ff;
+  --bfs2:     #7ee8fa;
+  --cc:       #b87aff;
+  --cc2:      #d4abff;
+  --green:    #3ddc97;
+  --yellow:   #ffc947;
+  --red:      #ff5c5c;
+  --r: 14px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Sora',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.6;
+  overflow-x:hidden;
+}
+
+/* ─── BACKGROUND GRID ─── */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(0,212,255,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,212,255,.025) 1px,transparent 1px);
+  background-size:40px 40px;
+  pointer-events:none;z-index:0;
+}
+
+/* ─── HERO ─── */
+.hero{
+  position:relative;
+  text-align:center;
+  padding:64px 24px 48px;
+  overflow:hidden;
+}
+.hero::before{
+  content:'';
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% -10%,rgba(0,212,255,.12) 0%,transparent 70%),
+    radial-gradient(ellipse 50% 40% at 15% 90%,rgba(255,107,53,.08) 0%,transparent 60%),
+    radial-gradient(ellipse 50% 40% at 85% 90%,rgba(184,122,255,.08) 0%,transparent 60%);
+  pointer-events:none;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(0,212,255,.1);
+  border:1px solid rgba(0,212,255,.25);
+  color:var(--bfs);
+  font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;
+  padding:6px 18px;border-radius:99px;margin-bottom:24px;
+}
+.hero h1{
+  font-size:clamp(36px,8vw,72px);
+  font-weight:900;line-height:1.05;
+  margin-bottom:8px;
+  background:linear-gradient(135deg,var(--dfs) 0%,var(--yellow) 40%,var(--bfs) 80%,var(--cc) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero h2{
+  font-size:clamp(14px,3vw,20px);
+  font-weight:300;color:var(--muted);margin-bottom:32px;
+  letter-spacing:.5px;
+}
+.hero-chips{
+  display:flex;justify-content:center;gap:10px;flex-wrap:wrap;
+}
+.chip{
+  display:flex;align-items:center;gap:6px;
+  padding:8px 16px;border-radius:8px;
+  font-size:12px;font-weight:600;
+  border:1px solid;cursor:pointer;transition:all .2s;
+  text-decoration:none;
+}
+.chip:hover{transform:translateY(-2px);}
+.chip-dfs{background:rgba(255,107,53,.12);border-color:rgba(255,107,53,.4);color:var(--dfs);}
+.chip-bfs{background:rgba(0,212,255,.12);border-color:rgba(0,212,255,.4);color:var(--bfs);}
+.chip-cc {background:rgba(184,122,255,.12);border-color:rgba(184,122,255,.4);color:var(--cc);}
+
+/* ─── SECTION ─── */
+.section{
+  max-width:1000px;margin:0 auto;
+  padding:0 20px 80px;
+  position:relative;z-index:1;
+}
+.sec-header{
+  display:flex;align-items:flex-start;gap:16px;
+  padding:24px 28px;border-radius:16px;
+  border:1px solid;margin-bottom:28px;
+  position:relative;overflow:hidden;
+}
+.sec-header::after{
+  content:'';position:absolute;
+  top:0;right:0;width:200px;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.015));
+  pointer-events:none;
+}
+.sh-dfs{border-color:rgba(255,107,53,.35);background:rgba(255,107,53,.04);}
+.sh-bfs{border-color:rgba(0,212,255,.35); background:rgba(0,212,255,.04);}
+.sh-cc {border-color:rgba(184,122,255,.35);background:rgba(184,122,255,.04);}
+.sec-num{
+  font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;
+  padding:4px 10px;border-radius:6px;margin-top:3px;white-space:nowrap;
+}
+.sec-num-dfs{background:rgba(255,107,53,.2);color:var(--dfs);}
+.sec-num-bfs{background:rgba(0,212,255,.2);color:var(--bfs);}
+.sec-num-cc {background:rgba(184,122,255,.2);color:var(--cc);}
+.sec-title{font-size:clamp(20px,4vw,30px);font-weight:800;line-height:1.2;}
+.sec-sub  {font-size:14px;color:var(--muted);margin-top:4px;line-height:1.5;}
+
+/* ─── GRID ─── */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+@media(max-width:680px){
+  .grid2{grid-template-columns:1fr;}
+  .grid3{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:420px){.grid3{grid-template-columns:1fr;}}
+
+/* ─── CARD ─── */
+.card{
+  background:var(--surf);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:20px 22px;
+  margin-bottom:16px;
+}
+.card-title{
+  font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:14px;
+  display:flex;align-items:center;gap:6px;
+}
+
+/* ─── INSIGHT ─── */
+.insight{
+  border-radius:12px;padding:14px 18px 14px 50px;
+  margin-bottom:16px;font-size:13.5px;line-height:1.75;
+  border:1px solid;position:relative;
+}
+.insight::before{
+  content:attr(data-icon);
+  position:absolute;left:14px;top:14px;font-size:18px;
+}
+.ins-o{background:rgba(255,107,53,.07);border-color:rgba(255,107,53,.25);color:#ffd0b3;}
+.ins-b{background:rgba(0,212,255,.07);border-color:rgba(0,212,255,.25);color:#b3f0ff;}
+.ins-p{background:rgba(184,122,255,.07);border-color:rgba(184,122,255,.25);color:#e0ccff;}
+.ins-g{background:rgba(61,220,151,.07);border-color:rgba(61,220,151,.25);color:#b3f5d6;}
+.ins-y{background:rgba(255,201,71,.07);border-color:rgba(255,201,71,.25);color:#ffe9a6;}
+
+/* ─── CODE BLOCK ─── */
+.code-wrap{
+  background:#060a10;
+  border:1px solid var(--border);
+  border-radius:12px;
+  overflow:hidden;
+  margin-bottom:16px;
+  position:relative;
+}
+.code-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 16px;
+  background:rgba(255,255,255,.03);
+  border-bottom:1px solid var(--border);
+}
+.code-dots{display:flex;gap:6px;}
+.code-dots span{width:10px;height:10px;border-radius:50%;display:block;}
+.dot-r{background:#ff5f56;} .dot-y{background:#ffbd2e;} .dot-g{background:#27c93f;}
+.code-lang{
+  font-family:'Fira Code',monospace;
+  font-size:11px;color:var(--muted);
+  background:var(--surf2);
+  padding:3px 10px;border-radius:5px;
+}
+.code-body{
+  padding:18px 20px;
+  font-family:'Fira Code',monospace;
+  font-size:13px;
+  line-height:1.85;
+  overflow-x:auto;
+  tab-size:4;
+  white-space:pre;
+}
+/* syntax */
+.kw {color:#ff79c6;}
+.fn {color:#8be9fd;}
+.cm {color:#556080;font-style:italic;}
+.st {color:#f1fa8c;}
+.nm {color:#bd93f9;}
+.op {color:#ff9a6c;}
+.tp {color:#69ff47;}
+.hl {background:rgba(255,107,53,.12);display:block;border-left:2px solid var(--dfs);padding-left:6px;margin-left:-6px;}
+.hl-b{background:rgba(0,212,255,.12);display:block;border-left:2px solid var(--bfs);padding-left:6px;margin-left:-6px;}
+.hl-p{background:rgba(184,122,255,.12);display:block;border-left:2px solid var(--cc);padding-left:6px;margin-left:-6px;}
+
+/* ─── COMPLEXITY ─── */
+.cmp-grid{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;}
+.cmp{
+  flex:1;min-width:110px;
+  background:var(--surf);border:1px solid var(--border);
+  border-radius:10px;padding:14px;text-align:center;
+}
+.cmp .lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px;}
+.cmp .val{font-family:'Fira Code',monospace;font-size:20px;font-weight:700;}
+
+/* ─── CANVAS ─── */
+.canvas-wrap{
+  background:var(--surf);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:16px;margin-bottom:16px;
+}
+canvas{
+  display:block;width:100%;
+  background:var(--surf2);
+  border-radius:10px;
+}
+
+/* ─── CONTROLS ─── */
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center;}
+.btn{
+  padding:9px 20px;border-radius:8px;border:none;
+  font-family:'Sora',sans-serif;font-size:12px;font-weight:700;
+  cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px;
+}
+.btn:hover{opacity:.85;transform:translateY(-1px);}
+.btn:active{transform:translateY(0);}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none;}
+.btn-dfs{background:var(--dfs);color:#fff;}
+.btn-bfs{background:var(--bfs);color:#000;}
+.btn-cc {background:var(--cc);color:#fff;}
+.btn-rst{background:var(--surf2);color:var(--muted);border:1px solid var(--border);}
+
+.spd{display:flex;align-items:center;gap:8px;margin-left:auto;}
+.spd label{font-size:11px;color:var(--muted);}
+input[type=range]{accent-color:var(--bfs);width:90px;cursor:pointer;}
+
+/* ─── LOG ─── */
+.log{
+  background:#04060c;border:1px solid var(--border);
+  border-radius:8px;padding:12px 16px;
+  font-family:'Fira Code',monospace;font-size:12px;
+  min-height:52px;max-height:90px;overflow-y:auto;
+  line-height:1.8;color:var(--green);
+}
+.log-step{color:var(--yellow);}
+.log-done{color:var(--green);}
+.log-info{color:var(--bfs);}
+.log-warn{color:var(--dfs);}
+
+/* ─── DS VIZ (stack/queue) ─── */
+.ds-label{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+.ds-row{
+  display:flex;align-items:center;gap:5px;flex-wrap:wrap;
+  min-height:40px;padding:8px 10px;
+  background:var(--surf2);border-radius:8px;margin-bottom:14px;
+}
+.ds-item{
+  padding:5px 12px;border-radius:5px;
+  font-family:'Fira Code',monospace;font-size:13px;font-weight:600;
+  animation:pop .18s ease;
+}
+@keyframes pop{from{transform:scale(0);opacity:0;}to{transform:scale(1);opacity:1;}}
+
+/* ─── ORDER TRAIL ─── */
+.trail{
+  display:flex;flex-wrap:wrap;gap:6px;
+  padding:12px;background:var(--surf2);
+  border-radius:8px;min-height:40px;
+}
+.tr-item{
+  padding:4px 10px;border-radius:5px;
+  font-family:'Fira Code',monospace;font-size:12px;font-weight:600;
+  animation:pop .18s ease;
+}
+
+/* ─── COMPARISON TABLE ─── */
+.cmp-tbl{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px;}
+.cmp-tbl th{
+  background:var(--surf2);padding:12px 16px;
+  text-align:left;font-weight:700;font-size:11px;
+  letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);
+  border-bottom:1px solid var(--border);
+}
+.cmp-tbl td{
+  padding:11px 16px;border-bottom:1px solid var(--border);
+  vertical-align:middle;
+}
+.cmp-tbl tr:last-child td{border-bottom:none;}
+.cmp-tbl tr:hover td{background:rgba(255,255,255,.015);}
+
+/* ─── CC LEGEND ─── */
+.cc-legend{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px;}
+.cc-item{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;}
+.cc-dot{width:13px;height:13px;border-radius:50%;}
+
+/* ─── DIVIDER ─── */
+.divider{
+  height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);
+  margin:60px 0;
+}
+
+/* scrollbar */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════ HERO ══════════════════════════════ -->
+<div class="hero">
+  <div class="hero-eyebrow">🌳 Thuật Toán Đồ Thị · C++</div>
+  <h1>DFS &amp; BFS</h1>
+  <h2>Depth-First Search · Breadth-First Search · Thành Phần Liên Thông</h2>
+  <div class="hero-chips">
+    <a class="chip chip-dfs" href="#dfs">🔴 DFS — Duyệt Cây</a>
+    <a class="chip chip-bfs" href="#bfs">🔵 BFS — Đường Ngắn Nhất</a>
+    <a class="chip chip-cc"  href="#cc" >🟣 Đếm Liên Thông</a>
+  </div>
+</div>
+
+<!-- ══════════════════════ SECTION 1 — DFS ══════════════════════════ -->
+<div class="section" id="dfs">
+  <div class="sec-header sh-dfs">
+    <span class="sec-num sec-num-dfs">01</span>
+    <div>
+      <div class="sec-title" style="color:var(--dfs)">Depth-First Search (DFS)</div>
+      <div class="sec-sub">Đi sâu nhất có thể trước, rồi mới quay lui (backtrack). Dùng Stack hoặc đệ quy.</div>
+    </div>
+  </div>
+
+  <div class="insight ins-o" data-icon="💡">
+    DFS giống người leo núi <strong>táo bạo</strong> — luôn chọn đường tiến sâu nhất. Khi gặp ngõ cụt mới quay lui thử nhánh khác. Cấu trúc dữ liệu nền tảng: <strong>Stack (LIFO)</strong> — thường cài bằng đệ quy ngầm dùng call stack.
+  </div>
+
+  <!-- Complexity -->
+  <div class="cmp-grid">
+    <div class="cmp"><div class="lbl">Thời gian</div><div class="val" style="color:var(--dfs)">O(V+E)</div></div>
+    <div class="cmp"><div class="lbl">Bộ nhớ</div><div class="val" style="color:var(--yellow)">O(H)</div></div>
+    <div class="cmp"><div class="lbl">H = chiều cao cây</div><div class="val" style="color:var(--muted);font-size:13px;">worst O(V)</div></div>
+    <div class="cmp"><div class="lbl">Ứng dụng</div><div class="val" style="color:var(--green);font-size:13px;">Topo Sort, Chu trình</div></div>
+  </div>
+
+  <!-- C++ Code DFS Tree -->
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+      <span class="code-lang">C++ · DFS trên cây (đệ quy)</span>
+    </div>
+    <div class="code-body"><span class="cm">// Cây nhị phân — duyệt theo 3 thứ tự</span>
+<span class="kw">struct</span> <span class="tp">Node</span> {
+    <span class="kw">int</span> val;
+    <span class="tp">Node</span> *left, *right;
+    <span class="tp">Node</span>(<span class="kw">int</span> v) : val(v), left(<span class="nm">nullptr</span>), right(<span class="nm">nullptr</span>) {}
+};
+
+<span class="cm">// ── Pre-order:  Root → Left → Right ──</span>
+<span class="kw">void</span> <span class="fn">preOrder</span>(<span class="tp">Node</span>* node) {
+<span class="hl">    <span class="kw">if</span> (!node) <span class="kw">return</span>;           <span class="cm">// base case</span></span>
+<span class="hl">    cout &lt;&lt; node-&gt;val &lt;&lt; <span class="st">" "</span>;   <span class="cm">// xử lý TRƯỚC</span></span>
+<span class="hl">    <span class="fn">preOrder</span>(node-&gt;left);         <span class="cm">// đi trái</span></span>
+<span class="hl">    <span class="fn">preOrder</span>(node-&gt;right);        <span class="cm">// đi phải</span></span>
+}
+
+<span class="cm">// ── In-order:   Left → Root → Right ──</span>
+<span class="kw">void</span> <span class="fn">inOrder</span>(<span class="tp">Node</span>* node) {
+    <span class="kw">if</span> (!node) <span class="kw">return</span>;
+    <span class="fn">inOrder</span>(node-&gt;left);
+    cout &lt;&lt; node-&gt;val &lt;&lt; <span class="st">" "</span>;   <span class="cm">// xử lý Ở GIỮA → ra kết quả tăng dần (BST)</span>
+    <span class="fn">inOrder</span>(node-&gt;right);
+}
+
+<span class="cm">// ── Post-order: Left → Right → Root ──</span>
+<span class="kw">void</span> <span class="fn">postOrder</span>(<span class="tp">Node</span>* node) {
+    <span class="kw">if</span> (!node) <span class="kw">return</span>;
+    <span class="fn">postOrder</span>(node-&gt;left);
+    <span class="fn">postOrder</span>(node-&gt;right);
+    cout &lt;&lt; node-&gt;val &lt;&lt; <span class="st">" "</span>;   <span class="cm">// xử lý SAU (dùng để xóa cây, tính biểu thức)</span>
+}</div>
+  </div>
+
+  <!-- C++ Code DFS Graph -->
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+      <span class="code-lang">C++ · DFS trên đồ thị (danh sách kề)</span>
+    </div>
+    <div class="code-body"><span class="kw">#include</span> <span class="st">&lt;bits/stdc++.h&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="kw">const int</span> MAXN = <span class="nm">100005</span>;
+vector&lt;<span class="kw">int</span>&gt; adj[MAXN];           <span class="cm">// danh sách kề</span>
+<span class="kw">bool</span> visited[MAXN];
+
+<span class="kw">void</span> <span class="fn">dfs</span>(<span class="kw">int</span> u) {
+<span class="hl">    visited[u] = <span class="nm">true</span>;             <span class="cm">// đánh dấu đã thăm</span></span>
+<span class="hl">    cout &lt;&lt; u &lt;&lt; <span class="st">" "</span>;             <span class="cm">// in đỉnh</span></span>
+    <span class="kw">for</span> (<span class="kw">int</span> v : adj[u]) {          <span class="cm">// duyệt hàng xóm</span>
+<span class="hl">        <span class="kw">if</span> (!visited[v])           <span class="cm">// chưa thăm thì thăm</span></span>
+<span class="hl">            <span class="fn">dfs</span>(v);               <span class="cm">// ĐỆ QUY đi sâu hơn</span></span>
+    }
+}
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+    <span class="kw">int</span> n, m;
+    cin &gt;&gt; n &gt;&gt; m;                  <span class="cm">// n đỉnh, m cạnh</span>
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nm">0</span>; i &lt; m; i++) {
+        <span class="kw">int</span> u, v; cin &gt;&gt; u &gt;&gt; v;
+        adj[u].push_back(v);
+        adj[v].push_back(u);       <span class="cm">// vô hướng → thêm 2 chiều</span>
+    }
+    <span class="fn">dfs</span>(<span class="nm">1</span>);                         <span class="cm">// bắt đầu từ đỉnh 1</span>
+}</div>
+  </div>
+
+  <!-- DFS VISUALIZER -->
+  <div class="canvas-wrap">
+    <div class="card-title">🎬 Mô phỏng DFS — nhấn để xem từng bước</div>
+    <div class="controls">
+      <button class="btn btn-dfs" id="dfs-btn" onclick="startDFS()">▶ Chạy DFS</button>
+      <button class="btn btn-rst" onclick="resetDFS()">↺ Reset</button>
+      <div class="spd">
+        <label>Tốc độ</label>
+        <input type="range" id="dfs-spd" min="200" max="1200" value="700" step="100">
+      </div>
+    </div>
+    <canvas id="dfs-canvas" height="260"></canvas>
+    <div style="margin-top:10px;">
+      <div class="ds-label">🥞 STACK (LIFO — vào sau ra trước)</div>
+      <div class="ds-row" id="dfs-stack"></div>
+      <div class="ds-label">✅ Thứ tự duyệt (pre-order)</div>
+      <div class="trail" id="dfs-trail"></div>
+    </div>
+    <div class="log" id="dfs-log"><span class="log-info">→ Nhấn "Chạy DFS" để bắt đầu mô phỏng</span></div>
+  </div>
+
+  <div class="insight ins-y" data-icon="⚠️">
+    <strong>Cạm bẫy phổ biến:</strong> Quên mảng <code>visited[]</code> khi duyệt đồ thị có chu trình → vòng lặp vô tận! Với cây thì không cần vì không có chu trình.
+  </div>
+
+  <div class="grid2">
+    <div class="insight ins-o" data-icon="✅" style="margin:0;">
+      <strong>DFS dùng khi:</strong><br>
+      • Tìm đường đi (không cần ngắn nhất)<br>
+      • Phát hiện chu trình<br>
+      • Topological Sort<br>
+      • DFS tree (LCA, cầu, khớp)
+    </div>
+    <div class="insight ins-g" data-icon="📝" style="margin:0;">
+      <strong>3 thứ tự duyệt cây:</strong><br>
+      • <strong>Pre-order:</strong> Root → L → R (copy cây)<br>
+      • <strong>In-order:</strong> L → Root → R (BST tăng dần)<br>
+      • <strong>Post-order:</strong> L → R → Root (xóa cây)
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════ SECTION 2 — BFS ══════════════════════════ -->
+<div class="section" id="bfs">
+  <div class="sec-header sh-bfs">
+    <span class="sec-num sec-num-bfs">02</span>
+    <div>
+      <div class="sec-title" style="color:var(--bfs)">Breadth-First Search (BFS)</div>
+      <div class="sec-sub">Duyệt theo từng "tầng" — đảm bảo tìm được đường đi ngắn nhất trên đồ thị không trọng số.</div>
+    </div>
+  </div>
+
+  <div class="insight ins-b" data-icon="💡">
+    BFS giống <strong>sóng lan trên mặt nước</strong> — từ nguồn, mở rộng đều ra mọi hướng. Cấu trúc dữ liệu nền tảng: <strong>Queue (FIFO)</strong>. Tại sao BFS ra đường ngắn nhất? Vì nó thăm tất cả đỉnh cách nguồn k bước TRƯỚC KHI thăm đỉnh cách k+1 bước.
+  </div>
+
+  <div class="cmp-grid">
+    <div class="cmp"><div class="lbl">Thời gian</div><div class="val" style="color:var(--bfs)">O(V+E)</div></div>
+    <div class="cmp"><div class="lbl">Bộ nhớ</div><div class="val" style="color:var(--yellow)">O(V)</div></div>
+    <div class="cmp"><div class="lbl">Đường ngắn nhất</div><div class="val" style="color:var(--green);font-size:13px;">✅ Đảm bảo</div></div>
+    <div class="cmp"><div class="lbl">Điều kiện</div><div class="val" style="color:var(--muted);font-size:12px;">Trọng số = 1</div></div>
+  </div>
+
+  <!-- C++ Code BFS -->
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+      <span class="code-lang">C++ · BFS — Đường đi ngắn nhất</span>
+    </div>
+    <div class="code-body"><span class="kw">#include</span> <span class="st">&lt;bits/stdc++.h&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="kw">const int</span> MAXN = <span class="nm">100005</span>;
+<span class="kw">const int</span> INF  = <span class="nm">1e9</span>;
+
+vector&lt;<span class="kw">int</span>&gt; adj[MAXN];
+<span class="kw">int</span>  dist[MAXN];              <span class="cm">// khoảng cách từ nguồn</span>
+<span class="kw">int</span>  par[MAXN];               <span class="cm">// lưu cha để truy vết đường đi</span>
+
+<span class="kw">void</span> <span class="fn">bfs</span>(<span class="kw">int</span> src, <span class="kw">int</span> n) {
+    fill(dist, dist + n + <span class="nm">1</span>, INF);
+    fill(par,  par  + n + <span class="nm">1</span>, <span class="nm">-1</span>);
+
+    queue&lt;<span class="kw">int</span>&gt; q;
+<span class="hl-b">    dist[src] = <span class="nm">0</span>;              <span class="cm">// khoảng cách nguồn = 0</span></span>
+<span class="hl-b">    q.push(src);                <span class="cm">// đẩy nguồn vào queue</span></span>
+
+    <span class="kw">while</span> (!q.empty()) {
+<span class="hl-b">        <span class="kw">int</span> u = q.front(); q.pop(); <span class="cm">// lấy đầu queue (FIFO)</span></span>
+        <span class="kw">for</span> (<span class="kw">int</span> v : adj[u]) {
+            <span class="kw">if</span> (dist[v] == INF) {   <span class="cm">// chưa thăm</span>
+<span class="hl-b">                dist[v] = dist[u] + <span class="nm">1</span>; <span class="cm">// khoảng cách tăng 1</span></span>
+<span class="hl-b">                par[v]  = u;           <span class="cm">// lưu cha để truy vết</span></span>
+<span class="hl-b">                q.push(v);            <span class="cm">// đẩy vào queue</span></span>
+            }
+        }
+    }
+}
+
+<span class="cm">// Truy vết đường đi từ src → dst</span>
+vector&lt;<span class="kw">int</span>&gt; <span class="fn">getPath</span>(<span class="kw">int</span> dst) {
+    vector&lt;<span class="kw">int</span>&gt; path;
+    <span class="kw">for</span> (<span class="kw">int</span> v = dst; v != <span class="nm">-1</span>; v = par[v])
+        path.push_back(v);
+    reverse(path.begin(), path.end());
+    <span class="kw">return</span> path;
+}
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+    <span class="kw">int</span> n, m; cin &gt;&gt; n &gt;&gt; m;
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nm">0</span>; i &lt; m; i++) {
+        <span class="kw">int</span> u, v; cin &gt;&gt; u &gt;&gt; v;
+        adj[u].push_back(v);
+        adj[v].push_back(u);
+    }
+    <span class="fn">bfs</span>(<span class="nm">1</span>, n);                  <span class="cm">// BFS từ đỉnh 1</span>
+    cout &lt;&lt; <span class="st">"dist[5] = "</span> &lt;&lt; dist[<span class="nm">5</span>] &lt;&lt; endl;
+
+    <span class="cm">// In đường đi ngắn nhất từ 1 → 5</span>
+    <span class="kw">auto</span> path = <span class="fn">getPath</span>(<span class="nm">5</span>);
+    <span class="kw">for</span> (<span class="kw">int</span> v : path) cout &lt;&lt; v &lt;&lt; <span class="st">" "</span>;
+}</div>
+  </div>
+
+  <!-- BFS VISUALIZER -->
+  <div class="canvas-wrap">
+    <div class="card-title">🎬 Mô phỏng BFS — Đường ngắn nhất</div>
+    <div class="controls">
+      <button class="btn btn-bfs" id="bfs-btn" onclick="startBFS()">▶ Chạy BFS</button>
+      <button class="btn btn-rst" onclick="resetBFS()">↺ Reset</button>
+      <div class="spd">
+        <label>Tốc độ</label>
+        <input type="range" id="bfs-spd" min="200" max="1200" value="700" step="100">
+      </div>
+    </div>
+    <canvas id="bfs-canvas" height="280"></canvas>
+    <div style="margin-top:10px;">
+      <div class="ds-label">🚶 QUEUE (FIFO — vào trước ra trước)</div>
+      <div class="ds-row" id="bfs-queue"></div>
+      <div class="ds-label">📏 Khoảng cách từ nguồn (đỉnh 1)</div>
+      <div class="trail" id="bfs-dist"></div>
+    </div>
+    <div class="log" id="bfs-log"><span class="log-info">→ Nhấn "Chạy BFS" để bắt đầu mô phỏng</span></div>
+  </div>
+
+  <div class="insight ins-b" data-icon="🎯">
+    <strong>Tại sao BFS ra đường ngắn nhất?</strong> Queue FIFO đảm bảo khi ta lần đầu thăm đỉnh v, đó luôn là lần đến với số bước ít nhất — vì mọi đỉnh cách nguồn k bước đã được xử lý trước khi đến k+1 bước.
+  </div>
+
+  <div class="grid2">
+    <div class="insight ins-b" data-icon="✅" style="margin:0;">
+      <strong>BFS dùng khi:</strong><br>
+      • Đường ngắn nhất (không trọng số)<br>
+      • Level-order traversal cây<br>
+      • 0-1 BFS (trọng số 0 hoặc 1)<br>
+      • Flood fill (tô màu vùng)
+    </div>
+    <div class="insight ins-y" data-icon="⚡" style="margin:0;">
+      <strong>So sánh nhanh:</strong><br>
+      • DFS: Stack / Đệ quy → sâu trước<br>
+      • BFS: Queue → rộng trước (tầng tầng)<br>
+      • BFS luôn tìm ra đường ngắn nhất<br>
+      • DFS tiết kiệm bộ nhớ hơn (O(H) vs O(V))
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════ SECTION 3 — CC ════════════════════════════ -->
+<div class="section" id="cc">
+  <div class="sec-header sh-cc">
+    <span class="sec-num sec-num-cc">03</span>
+    <div>
+      <div class="sec-title" style="color:var(--cc)">Đếm Thành Phần Liên Thông</div>
+      <div class="sec-sub">Tìm số "đảo" trong đồ thị — nhóm đỉnh nào kết nối với nhau.</div>
+    </div>
+  </div>
+
+  <div class="insight ins-p" data-icon="💡">
+    Thành phần liên thông (connected component) = nhóm các đỉnh mà từ bất kỳ đỉnh nào cũng đến được đỉnh khác trong nhóm. Thuật toán: duyệt mọi đỉnh chưa thăm → mỗi lần bắt đầu DFS/BFS mới = phát hiện một thành phần mới.
+  </div>
+
+  <div class="cmp-grid">
+    <div class="cmp"><div class="lbl">Thời gian</div><div class="val" style="color:var(--cc)">O(V+E)</div></div>
+    <div class="cmp"><div class="lbl">Bộ nhớ</div><div class="val" style="color:var(--yellow)">O(V+E)</div></div>
+    <div class="cmp"><div class="lbl">Phương pháp</div><div class="val" style="color:var(--green);font-size:12px;">DFS / BFS / DSU</div></div>
+    <div class="cmp"><div class="lbl">Ứng dụng</div><div class="val" style="color:var(--muted);font-size:11px;">Mạng lưới, Bản đồ</div></div>
+  </div>
+
+  <!-- C++ Code Connected Components -->
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+      <span class="code-lang">C++ · Đếm thành phần liên thông (DFS)</span>
+    </div>
+    <div class="code-body"><span class="kw">#include</span> <span class="st">&lt;bits/stdc++.h&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="kw">const int</span> MAXN = <span class="nm">100005</span>;
+vector&lt;<span class="kw">int</span>&gt; adj[MAXN];
+<span class="kw">int</span>  comp[MAXN];             <span class="cm">// comp[v] = đỉnh v thuộc thành phần nào</span>
+<span class="kw">bool</span> visited[MAXN];
+
+<span class="kw">void</span> <span class="fn">dfs</span>(<span class="kw">int</span> u, <span class="kw">int</span> id) {
+    visited[u] = <span class="nm">true</span>;
+<span class="hl-p">    comp[u] = id;             <span class="cm">// gán thành phần cho đỉnh u</span></span>
+    <span class="kw">for</span> (<span class="kw">int</span> v : adj[u])
+        <span class="kw">if</span> (!visited[v])
+            <span class="fn">dfs</span>(v, id);       <span class="cm">// lan rộng cùng thành phần</span>
+}
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+    <span class="kw">int</span> n, m; cin &gt;&gt; n &gt;&gt; m;
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nm">0</span>; i &lt; m; i++) {
+        <span class="kw">int</span> u, v; cin &gt;&gt; u &gt;&gt; v;
+        adj[u].push_back(v);
+        adj[v].push_back(u);
+    }
+
+    <span class="kw">int</span> numComp = <span class="nm">0</span>;            <span class="cm">// đếm số thành phần</span>
+    <span class="kw">for</span> (<span class="kw">int</span> u = <span class="nm">1</span>; u &lt;= n; u++) {
+<span class="hl-p">        <span class="kw">if</span> (!visited[u]) {     <span class="cm">// chưa thăm = thành phần mới!</span></span>
+<span class="hl-p">            numComp++;         <span class="cm">// tăng đếm</span></span>
+<span class="hl-p">            <span class="fn">dfs</span>(u, numComp);   <span class="cm">// đánh dấu cả thành phần</span></span>
+        }
+    }
+
+    cout &lt;&lt; <span class="st">"Số thành phần liên thông: "</span> &lt;&lt; numComp &lt;&lt; endl;
+    <span class="kw">for</span> (<span class="kw">int</span> u = <span class="nm">1</span>; u &lt;= n; u++)
+        cout &lt;&lt; <span class="st">"Đỉnh "</span> &lt;&lt; u &lt;&lt; <span class="st">" → Thành phần "</span> &lt;&lt; comp[u] &lt;&lt; endl;
+}</div>
+  </div>
+
+  <!-- Bonus: DSU -->
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+      <span class="code-lang">C++ · Đếm liên thông bằng DSU (Disjoint Set Union) — nhanh hơn!</span>
+    </div>
+    <div class="code-body"><span class="cm">// DSU = Union-Find — cách pro để đếm thành phần liên thông</span>
+<span class="kw">struct</span> <span class="tp">DSU</span> {
+    vector&lt;<span class="kw">int</span>&gt; par, rank_;
+    <span class="kw">int</span> components;
+
+    <span class="tp">DSU</span>(<span class="kw">int</span> n) : par(n+<span class="nm">1</span>), rank_(n+<span class="nm">1</span>, <span class="nm">0</span>), components(n) {
+        iota(par.begin(), par.end(), <span class="nm">0</span>); <span class="cm">// par[i] = i ban đầu</span>
+    }
+
+    <span class="kw">int</span> <span class="fn">find</span>(<span class="kw">int</span> x) {               <span class="cm">// tìm gốc + path compression</span>
+<span class="hl-p">        <span class="kw">if</span> (par[x] != x)
+            par[x] = <span class="fn">find</span>(par[x]);  <span class="cm">// nén đường</span></span>
+        <span class="kw">return</span> par[x];
+    }
+
+    <span class="kw">bool</span> <span class="fn">unite</span>(<span class="kw">int</span> u, <span class="kw">int</span> v) {     <span class="cm">// nối 2 thành phần</span>
+        u = <span class="fn">find</span>(u); v = <span class="fn">find</span>(v);
+        <span class="kw">if</span> (u == v) <span class="kw">return false</span>;   <span class="cm">// đã cùng thành phần</span>
+<span class="hl-p">        <span class="kw">if</span> (rank_[u] &lt; rank_[v]) swap(u, v);
+        par[v] = u;                  <span class="cm">// gắn cây nhỏ vào cây lớn</span>
+        <span class="kw">if</span> (rank_[u] == rank_[v]) rank_[u]++;
+        components--;                <span class="cm">// giảm số thành phần!</span></span>
+        <span class="kw">return true</span>;
+    }
+};
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+    <span class="kw">int</span> n, m; cin &gt;&gt; n &gt;&gt; m;
+    <span class="tp">DSU</span> dsu(n);
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nm">0</span>; i &lt; m; i++) {
+        <span class="kw">int</span> u, v; cin &gt;&gt; u &gt;&gt; v;
+        dsu.<span class="fn">unite</span>(u, v);
+    }
+    cout &lt;&lt; dsu.components; <span class="cm">// O(α(n)) ≈ O(1) mỗi query!</span>
+}</div>
+  </div>
+
+  <!-- CC VISUALIZER -->
+  <div class="canvas-wrap">
+    <div class="card-title">🎬 Mô phỏng — Phát hiện thành phần liên thông</div>
+    <div class="cc-legend" id="cc-legend"></div>
+    <div class="controls">
+      <button class="btn btn-cc" id="cc-btn" onclick="startCC()">▶ Tìm Thành Phần</button>
+      <button class="btn btn-rst" onclick="resetCC()">↺ Reset</button>
+      <div class="spd">
+        <label>Tốc độ</label>
+        <input type="range" id="cc-spd" min="200" max="1200" value="600" step="100">
+      </div>
+    </div>
+    <canvas id="cc-canvas" height="280"></canvas>
+    <div class="log" id="cc-log"><span class="log-info">→ Nhấn "Tìm Thành Phần" để bắt đầu</span></div>
+  </div>
+
+  <div class="grid2">
+    <div class="insight ins-p" data-icon="🏆" style="margin:0;">
+      <strong>Ứng dụng thực tế:</strong><br>
+      • Mạng máy tính: tìm subnet bị cô lập<br>
+      • Mạng xã hội: nhóm bạn bè<br>
+      • Bản đồ: tìm vùng lãnh thổ riêng biệt<br>
+      • Pixel hình ảnh: flood fill
+    </div>
+    <div class="insight ins-g" data-icon="⚡" style="margin:0;">
+      <strong>DSU vs DFS/BFS:</strong><br>
+      • DFS/BFS: O(V+E) — đọc hiểu dễ<br>
+      • DSU: O(α(V)) mỗi query — cực nhanh<br>
+      • DSU tốt khi cạnh thêm dần (online)<br>
+      • α(n) ≈ 4 với n ≤ 10^80 → xem như O(1)
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════ COMPARISON TABLE ════════════════════════ -->
+<div class="section">
+  <div class="card">
+    <div class="card-title">📊 Bảng So Sánh Tổng Hợp</div>
+    <table class="cmp-tbl">
+      <tr>
+        <th>Tiêu chí</th>
+        <th style="color:var(--dfs)">🔴 DFS</th>
+        <th style="color:var(--bfs)">🔵 BFS</th>
+        <th style="color:var(--cc)">🟣 DSU (Liên Thông)</th>
+      </tr>
+      <tr>
+        <td>Cấu trúc dữ liệu</td>
+        <td>Stack / Đệ quy</td>
+        <td>Queue (FIFO)</td>
+        <td>Mảng cha (par[])</td>
+      </tr>
+      <tr>
+        <td>Thời gian</td>
+        <td><span style="font-family:'Fira Code'">O(V+E)</span></td>
+        <td><span style="font-family:'Fira Code'">O(V+E)</span></td>
+        <td><span style="font-family:'Fira Code'">O(α(V)) / query</span></td>
+      </tr>
+      <tr>
+        <td>Bộ nhớ</td>
+        <td>O(H) chiều cao cây</td>
+        <td>O(V) hàng đợi</td>
+        <td>O(V) mảng cha</td>
+      </tr>
+      <tr>
+        <td>Đường ngắn nhất?</td>
+        <td>❌ Không đảm bảo</td>
+        <td>✅ Đảm bảo (w=1)</td>
+        <td>❌ Không áp dụng</td>
+      </tr>
+      <tr>
+        <td>Ứng dụng chính</td>
+        <td>Topo sort, Chu trình, Backtracking</td>
+        <td>Shortest path, Level order</td>
+        <td>Liên thông, Kruskal MST</td>
+      </tr>
+      <tr>
+        <td>Cài đặt</td>
+        <td>Đệ quy → ngắn gọn</td>
+        <td>Vòng lặp + queue</td>
+        <td>find() + union()</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="insight ins-y" data-icon="🧠">
+    <strong>Mẹo nhớ:</strong> DFS = <em>Dũng Cảm Tiến Sâu</em> (Stack, đi sâu). BFS = <em>Bước Từng Tầng</em> (Queue, theo tầng). DSU = <em>Dòng Họ Gia Đình</em> (tìm tổ tiên chung).
+  </div>
+</div>
+
+<!-- ══════════════════════ JAVASCRIPT ═══════════════════════════════ -->
+<script>
+// ═══════════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════════
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+function getSpeed(id){ const v=+document.getElementById(id).value; return 1400-v; }
+
+function setLog(id, html){ document.getElementById(id).innerHTML = html; }
+function addLog(id, html){
+  const el = document.getElementById(id);
+  el.innerHTML += '<br>' + html;
+  el.scrollTop = el.scrollHeight;
+}
+
+// ═══════════════════════════════════════════════
+//  DFS VISUALIZER
+// ═══════════════════════════════════════════════
+const DFS_TREE = {
+  nodes: [
+    {id:1,x:.5, y:.08, label:'1'},
+    {id:2,x:.27,y:.32, label:'2'},
+    {id:3,x:.73,y:.32, label:'3'},
+    {id:4,x:.13,y:.58, label:'4'},
+    {id:5,x:.40,y:.58, label:'5'},
+    {id:6,x:.60,y:.58, label:'6'},
+    {id:7,x:.87,y:.58, label:'7'},
+    {id:8,x:.07,y:.83, label:'8'},
+    {id:9,x:.20,y:.83, label:'9'},
+  ],
+  edges:[
+    [1,2],[1,3],[2,4],[2,5],[3,6],[3,7],[4,8],[4,9]
+  ]
+};
+
+let dfsRunning=false, dfsStep=0;
+let dfsNodeState={};   // 0=default,1=in-stack,2=visited
+let dfsEdgeState={};   // 0=default,1=traversed
+let dfsStackArr=[];
+let dfsTrailArr=[];
+
+function dfsCanvas(){ return document.getElementById('dfs-canvas'); }
+function dfsCtx()   { return dfsCanvas().getContext('2d'); }
+
+function initDFS(){
+  const c=dfsCanvas(); c.width=c.offsetWidth*2||800; c.height=260*2||520;
+  DFS_TREE.nodes.forEach(n=>{ dfsNodeState[n.id]=0; });
+  DFS_TREE.edges.forEach(([u,v])=>{ dfsEdgeState[`${u}-${v}`]=0; });
+  dfsStackArr=[]; dfsTrailArr=[];
+  drawDFS();
+}
+
+function drawDFS(){
+  const c=dfsCanvas(),ctx=dfsCtx();
+  const W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#161b27';
+  ctx.beginPath(); ctx.roundRect(0,0,W,H,20); ctx.fill();
+
+  // edges
+  DFS_TREE.edges.forEach(([u,v])=>{
+    const nu=DFS_TREE.nodes.find(n=>n.id===u);
+    const nv=DFS_TREE.nodes.find(n=>n.id===v);
+    const state=dfsEdgeState[`${u}-${v}`]||dfsEdgeState[`${v}-${u}`]||0;
+    ctx.beginPath();
+    ctx.moveTo(nu.x*W, nu.y*H);
+    ctx.lineTo(nv.x*W, nv.y*H);
+    ctx.lineWidth = state?4:2;
+    ctx.strokeStyle = state?'#ff6b35':'#21293d';
+    ctx.stroke();
+  });
+
+  // nodes
+  const R=W*0.042;
+  DFS_TREE.nodes.forEach(n=>{
+    const x=n.x*W, y=n.y*H;
+    const st=dfsNodeState[n.id]||0;
+    // glow
+    if(st===1||st===2){
+      ctx.save();
+      const g=ctx.createRadialGradient(x,y,R*.5,x,y,R*2.2);
+      g.addColorStop(0,st===1?'rgba(255,107,53,.35)':'rgba(61,220,151,.25)');
+      g.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,R*2.2,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+    // circle
+    ctx.beginPath(); ctx.arc(x,y,R,0,Math.PI*2);
+    ctx.fillStyle = st===0?'#1e3a5f': st===1?'#ff6b35':'#3ddc97';
+    ctx.fill();
+    ctx.strokeStyle = st===0?'#2d5a8e': st===1?'#ff9a6c':'#6effc0';
+    ctx.lineWidth = 3; ctx.stroke();
+    // label
+    ctx.fillStyle='#fff';
+    ctx.font=`bold ${R*.9}px 'Sora',sans-serif`;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(n.label,x,y);
+  });
+}
+
+async function startDFS(){
+  if(dfsRunning) return;
+  dfsRunning=true;
+  document.getElementById('dfs-btn').disabled=true;
+  setLog('dfs-log','<span class="log-info">→ Bắt đầu DFS từ đỉnh 1...</span>');
+
+  // Build adjacency
+  const adj={};
+  DFS_TREE.nodes.forEach(n=>adj[n.id]=[]);
+  DFS_TREE.edges.forEach(([u,v])=>{ adj[u].push(v); adj[v].push(u); });
+
+  const visited={};
+  const stack=[1];
+  dfsNodeState[1]=1;
+  drawDFS(); updateDFSStack();
+  await sleep(getSpeed('dfs-spd'));
+
+  while(stack.length>0){
+    const u=stack.pop();
+    if(visited[u]){ drawDFS(); updateDFSStack(); continue; }
+    visited[u]=true;
+    dfsNodeState[u]=2;
+    dfsTrailArr.push(u);
+    addLog('dfs-log',`<span class="log-step">Visit ${u}</span> → Stack còn: [${[...stack].reverse().join(', ')}]`);
+    drawDFS(); updateDFSStack(); updateDFSTrail();
+    await sleep(getSpeed('dfs-spd'));
+
+    // push children reversed for left-to-right order
+    const children=[...adj[u]].filter(v=>!visited[v]).reverse();
+    for(const v of children){
+      if(!visited[v]){
+        const edgeKey=`${Math.min(u,v)}-${Math.max(u,v)}`;
+        dfsEdgeState[edgeKey]=1;
+        dfsNodeState[v]=1;
+        stack.push(v);
+      }
+    }
+    drawDFS(); updateDFSStack();
+    await sleep(getSpeed('dfs-spd')*0.4);
+  }
+
+  addLog('dfs-log','<span class="log-done">✅ DFS hoàn thành! Thứ tự pre-order: '+dfsTrailArr.join(' → ')+'</span>');
+  dfsRunning=false;
+  document.getElementById('dfs-btn').disabled=false;
+}
+
+function updateDFSStack(){
+  const el=document.getElementById('dfs-stack');
+  const colors=['#ff6b35','#ff9a6c','#ffc947','#ffdf9a'];
+  // simulate stack from dfsNodeState
+  const stackNodes=Object.entries(dfsNodeState).filter(([k,v])=>v===1).map(([k])=>+k);
+  el.innerHTML=stackNodes.map((n,i)=>`<span class="ds-item" style="background:rgba(255,107,53,.2);color:var(--dfs);border:1px solid rgba(255,107,53,.4)">${n}</span>`).join('');
+}
+function updateDFSTrail(){
+  const el=document.getElementById('dfs-trail');
+  el.innerHTML=dfsTrailArr.map((n,i)=>`<span class="tr-item" style="background:rgba(61,220,151,.15);color:var(--green);border:1px solid rgba(61,220,151,.3)">${n}</span>`).join('');
+}
+function resetDFS(){
+  dfsRunning=false;
+  document.getElementById('dfs-btn').disabled=false;
+  document.getElementById('dfs-stack').innerHTML='';
+  document.getElementById('dfs-trail').innerHTML='';
+  setLog('dfs-log','<span class="log-info">→ Nhấn "Chạy DFS" để bắt đầu mô phỏng</span>');
+  initDFS();
+}
+
+// ═══════════════════════════════════════════════
+//  BFS VISUALIZER
+// ═══════════════════════════════════════════════
+const BFS_GRAPH = {
+  nodes:[
+    {id:1,x:.12,y:.20,label:'1'},
+    {id:2,x:.38,y:.12,label:'2'},
+    {id:3,x:.65,y:.20,label:'3'},
+    {id:4,x:.88,y:.20,label:'4'},
+    {id:5,x:.12,y:.65,label:'5'},
+    {id:6,x:.38,y:.55,label:'6'},
+    {id:7,x:.65,y:.65,label:'7'},
+    {id:8,x:.50,y:.88,label:'8'},
+  ],
+  edges:[
+    [1,2],[1,5],[2,3],[2,6],[3,4],[3,7],[5,6],[6,7],[6,8],[7,8]
+  ]
+};
+
+let bfsRunning=false;
+let bfsNodeState={};
+let bfsDist={};
+let bfsQueueArr=[];
+
+function bfsCanvas(){ return document.getElementById('bfs-canvas'); }
+function bfsCtx()   { return bfsCanvas().getContext('2d'); }
+
+function initBFS(){
+  const c=bfsCanvas(); c.width=c.offsetWidth*2||800; c.height=280*2||560;
+  BFS_GRAPH.nodes.forEach(n=>{ bfsNodeState[n.id]=0; bfsDist[n.id]=-1; });
+  bfsQueueArr=[];
+  drawBFS();
+}
+
+function drawBFS(){
+  const c=bfsCanvas(),ctx=bfsCtx();
+  const W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#161b27';
+  ctx.beginPath(); ctx.roundRect(0,0,W,H,20); ctx.fill();
+
+  BFS_GRAPH.edges.forEach(([u,v])=>{
+    const nu=BFS_GRAPH.nodes.find(n=>n.id===u);
+    const nv=BFS_GRAPH.nodes.find(n=>n.id===v);
+    const bothVisited=bfsNodeState[u]===2&&bfsNodeState[v]===2;
+    ctx.beginPath();
+    ctx.moveTo(nu.x*W,nu.y*H); ctx.lineTo(nv.x*W,nv.y*H);
+    ctx.lineWidth=bothVisited?4:2;
+    ctx.strokeStyle=bothVisited?'rgba(0,212,255,.5)':'#21293d';
+    ctx.stroke();
+  });
+
+  const R=W*0.042;
+  BFS_GRAPH.nodes.forEach(n=>{
+    const x=n.x*W,y=n.y*H;
+    const st=bfsNodeState[n.id]||0;
+    if(st>0){
+      ctx.save();
+      const g=ctx.createRadialGradient(x,y,R*.5,x,y,R*2.5);
+      g.addColorStop(0,st===1?'rgba(0,212,255,.3)':'rgba(0,212,255,.15)');
+      g.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,R*2.5,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+    ctx.beginPath(); ctx.arc(x,y,R,0,Math.PI*2);
+    ctx.fillStyle=st===0?'#1e3a5f':st===1?'rgba(0,212,255,.35)':'#00d4ff';
+    ctx.fill();
+    ctx.strokeStyle=st===0?'#2d5a8e':st===1?'#00d4ff':'#7ee8fa';
+    ctx.lineWidth=3; ctx.stroke();
+    // label
+    ctx.fillStyle=st===2?'#000':'#fff';
+    ctx.font=`bold ${R*.9}px 'Sora',sans-serif`;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(n.label,x,y);
+    // dist
+    if(bfsDist[n.id]>=0){
+      ctx.fillStyle='#ffc947';
+      ctx.font=`bold ${R*.65}px 'Fira Code',monospace`;
+      ctx.fillText('d='+bfsDist[n.id],x,y+R*1.4);
+    }
+  });
+}
+
+async function startBFS(){
+  if(bfsRunning) return;
+  bfsRunning=true;
+  document.getElementById('bfs-btn').disabled=true;
+  setLog('bfs-log','<span class="log-info">→ BFS từ đỉnh 1 — tìm đường ngắn nhất...</span>');
+
+  const adj={};
+  BFS_GRAPH.nodes.forEach(n=>adj[n.id]=[]);
+  BFS_GRAPH.edges.forEach(([u,v])=>{ adj[u].push(v); adj[v].push(u); });
+
+  const dist={};
+  BFS_GRAPH.nodes.forEach(n=>dist[n.id]=-1);
+  const q=[1]; dist[1]=0;
+  bfsDist[1]=0; bfsNodeState[1]=1;
+  drawBFS(); updateBFSQueue(q); updateBFSDist();
+  await sleep(getSpeed('bfs-spd'));
+
+  while(q.length>0){
+    const u=q.shift();
+    bfsNodeState[u]=2;
+    addLog('bfs-log',`<span class="log-step">Dequeue ${u}</span> (dist=${dist[u]}) → Queue: [${q.join(', ')}]`);
+    drawBFS(); updateBFSQueue(q); updateBFSDist();
+    await sleep(getSpeed('bfs-spd'));
+
+    for(const v of adj[u]){
+      if(dist[v]===-1){
+        dist[v]=dist[u]+1;
+        bfsDist[v]=dist[v];
+        bfsNodeState[v]=1;
+        q.push(v);
+        addLog('bfs-log',`  └→ Discover ${v}, dist=${dist[v]}`);
+        drawBFS(); updateBFSQueue(q); updateBFSDist();
+        await sleep(getSpeed('bfs-spd')*.5);
+      }
+    }
+  }
+
+  addLog('bfs-log','<span class="log-done">✅ BFS hoàn thành! Khoảng cách ngắn nhất từ 1: '+
+    BFS_GRAPH.nodes.map(n=>`${n.id}→d${bfsDist[n.id]}`).join(', ')+'</span>');
+  bfsRunning=false;
+  document.getElementById('bfs-btn').disabled=false;
+}
+
+function updateBFSQueue(q){
+  const el=document.getElementById('bfs-queue');
+  el.innerHTML=q.map(n=>`<span class="ds-item" style="background:rgba(0,212,255,.15);color:var(--bfs);border:1px solid rgba(0,212,255,.4)">${n}</span>`).join('');
+}
+function updateBFSDist(){
+  const el=document.getElementById('bfs-dist');
+  el.innerHTML=BFS_GRAPH.nodes.filter(n=>bfsDist[n.id]>=0).map(n=>
+    `<span class="tr-item" style="background:rgba(255,201,71,.1);color:var(--yellow);border:1px solid rgba(255,201,71,.3)">${n.id}:d${bfsDist[n.id]}</span>`
+  ).join('');
+}
+function resetBFS(){
+  bfsRunning=false;
+  document.getElementById('bfs-btn').disabled=false;
+  document.getElementById('bfs-queue').innerHTML='';
+  document.getElementById('bfs-dist').innerHTML='';
+  setLog('bfs-log','<span class="log-info">→ Nhấn "Chạy BFS" để bắt đầu mô phỏng</span>');
+  initBFS();
+}
+
+// ═══════════════════════════════════════════════
+//  CC VISUALIZER
+// ═══════════════════════════════════════════════
+const CC_GRAPH = {
+  nodes:[
+    {id:1,x:.12,y:.22},{id:2,x:.26,y:.45},{id:3,x:.08,y:.68},
+    {id:4,x:.50,y:.18},{id:5,x:.65,y:.42},{id:6,x:.50,y:.72},{id:7,x:.72,y:.72},
+    {id:8,x:.88,y:.25},{id:9,x:.92,y:.55},
+    {id:10,x:.38,y:.88},
+  ],
+  edges:[[1,2],[2,3],[1,3],[4,5],[5,6],[6,7],[5,7],[8,9]]
+};
+
+const CC_COLORS=[
+  {bg:'rgba(255,107,53,.8)',border:'#ff9a6c',text:'#fff'},
+  {bg:'rgba(0,212,255,.8)',border:'#7ee8fa',text:'#000'},
+  {bg:'rgba(184,122,255,.8)',border:'#d4abff',text:'#fff'},
+  {bg:'rgba(61,220,151,.8)',border:'#6effc0',text:'#000'},
+  {bg:'rgba(255,201,71,.8)',border:'#ffe080',text:'#000'},
+];
+
+let ccRunning=false;
+let ccComp={};
+
+function ccCanvas(){ return document.getElementById('cc-canvas'); }
+function ccCtx()   { return ccCanvas().getContext('2d'); }
+
+function initCC(){
+  const c=ccCanvas(); c.width=c.offsetWidth*2||800; c.height=280*2||560;
+  CC_GRAPH.nodes.forEach(n=>{ ccComp[n.id]=0; });
+  document.getElementById('cc-legend').innerHTML='';
+  drawCC();
+}
+
+function drawCC(){
+  const c=ccCanvas(),ctx=ccCtx();
+  const W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#161b27';
+  ctx.beginPath(); ctx.roundRect(0,0,W,H,20); ctx.fill();
+
+  CC_GRAPH.edges.forEach(([u,v])=>{
+    const nu=CC_GRAPH.nodes.find(n=>n.id===u);
+    const nv=CC_GRAPH.nodes.find(n=>n.id===v);
+    const sameComp=ccComp[u]>0&&ccComp[u]===ccComp[v];
+    const col=sameComp?CC_COLORS[(ccComp[u]-1)%CC_COLORS.length].bg:'#21293d';
+    ctx.beginPath(); ctx.moveTo(nu.x*W,nu.y*H); ctx.lineTo(nv.x*W,nv.y*H);
+    ctx.lineWidth=sameComp?4:2; ctx.strokeStyle=col; ctx.stroke();
+  });
+
+  const R=W*0.038;
+  CC_GRAPH.nodes.forEach(n=>{
+    const x=n.x*W,y=n.y*H;
+    const comp=ccComp[n.id]||0;
+    const col=comp>0?CC_COLORS[(comp-1)%CC_COLORS.length]:{bg:'#1e3a5f',border:'#2d5a8e',text:'#aaa'};
+    if(comp>0){
+      ctx.save();
+      const g=ctx.createRadialGradient(x,y,R*.4,x,y,R*2.5);
+      g.addColorStop(0,col.bg.replace('.8','.2')); g.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,R*2.5,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+    ctx.beginPath(); ctx.arc(x,y,R,0,Math.PI*2);
+    ctx.fillStyle=col.bg; ctx.fill();
+    ctx.strokeStyle=col.border; ctx.lineWidth=3; ctx.stroke();
+    ctx.fillStyle=col.text;
+    ctx.font=`bold ${R*.9}px 'Sora',sans-serif`;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(n.id,x,y);
+  });
+}
+
+async function startCC(){
+  if(ccRunning) return;
+  ccRunning=true;
+  document.getElementById('cc-btn').disabled=true;
+  setLog('cc-log','<span class="log-info">→ Tìm thành phần liên thông...</span>');
+
+  const adj={};
+  CC_GRAPH.nodes.forEach(n=>adj[n.id]=[]);
+  CC_GRAPH.edges.forEach(([u,v])=>{ adj[u].push(v); adj[v].push(u); });
+
+  const visited={};
+  let numComp=0;
+
+  async function dfs(u,id){
+    visited[u]=true; ccComp[u]=id;
+    drawCC();
+    addLog('cc-log',`  <span class="log-step">Đánh dấu đỉnh ${u}</span> → Thành phần <strong>${id}</strong>`);
+    await sleep(getSpeed('cc-spd')*.6);
+    for(const v of adj[u]){
+      if(!visited[v]) await dfs(v,id);
+    }
+  }
+
+  for(const n of CC_GRAPH.nodes){
+    if(!visited[n.id]){
+      numComp++;
+      const col=CC_COLORS[(numComp-1)%CC_COLORS.length];
+      addLog('cc-log',`<span class="log-warn">🔍 Thành phần ${numComp} — bắt đầu từ đỉnh ${n.id}</span>`);
+      // update legend
+      const leg=document.getElementById('cc-legend');
+      leg.innerHTML+=`<div class="cc-item"><div class="cc-dot" style="background:${col.bg}"></div>Thành phần ${numComp}</div>`;
+      await dfs(n.id,numComp);
+      await sleep(getSpeed('cc-spd')*.5);
+    }
+  }
+
+  addLog('cc-log',`<span class="log-done">✅ Tổng cộng: <strong>${numComp} thành phần liên thông</strong>. Đỉnh 10 bị cô lập → 1 thành phần riêng.</span>`);
+  ccRunning=false;
+  document.getElementById('cc-btn').disabled=false;
+}
+
+function resetCC(){
+  ccRunning=false;
+  document.getElementById('cc-btn').disabled=false;
+  setLog('cc-log','<span class="log-info">→ Nhấn "Tìm Thành Phần" để bắt đầu</span>');
+  initCC();
+}
+
+// ═══════════════════════════════════════════════
+//  INIT ALL
+// ═══════════════════════════════════════════════
+window.addEventListener('load',()=>{
+  initDFS(); initBFS(); initCC();
+});
+window.addEventListener('resize',()=>{
+  initDFS(); initBFS(); initCC();
+});
+</script>
+</body>
+</html>
